@@ -23,10 +23,16 @@
 			class="-ml-2.5 no-scrollbar flex gap-1 overflow-x-auto border-b border-hair"
 			aria-label="Fleet"
 		>
-			{#each tabs as t (t.href)}
+			{#each tabs as t, i (t.href)}
+				{#if t.team && !tabs[i - 1]?.team}
+					<span class="mx-1 my-2 w-px shrink-0 bg-hair" aria-hidden="true"></span>
+				{/if}
 				<a
 					href={t.href}
-					aria-current={page.url.pathname === t.href ? 'page' : undefined}
+					aria-current={page.url.pathname === t.href ||
+					(t.href !== '/fleet' && page.url.pathname.startsWith(`${t.href}/`))
+						? 'page'
+						: undefined}
 					class="nav-tab -mb-px inline-flex shrink-0 items-center gap-1.5 {t.off
 						? 'opacity-60'
 						: ''}"

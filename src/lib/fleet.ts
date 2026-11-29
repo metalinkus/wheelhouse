@@ -131,6 +131,8 @@ export interface FleetTab {
 	feature: string | null;
 	/** Switched off for this ship, with who and why; the tab stays, locked. */
 	off: FleetFeatureView | null;
+	/** One of your team's pages, after this ship's own, past a hairline. */
+	team?: boolean;
 }
 
 /**
@@ -145,8 +147,9 @@ export function switchedOff(view: FleetView | null, key: string): FleetFeatureVi
 
 /**
  * The Fleet area's row: the Overview, then Remotes while remote access (the `remotes`
- * flag) is on, then Second mates (on demand, on cloud machines); each locked when the
- * fleet switched it off.
+ * flag) is on, then Second mates (on demand, on cloud machines); then your team's
+ * Knowledge (the dev portal) when the fleet document has it, in a company's fleet or
+ * wherever it is on. Each is locked when the fleet switched it off.
  */
 export function fleetTabs(view: FleetView | null, flags: { remotes?: boolean }): FleetTab[] {
 	const tabs: FleetTab[] = [{ href: '/fleet', label: 'Overview', feature: null, off: null }];
@@ -163,5 +166,15 @@ export function fleetTabs(view: FleetView | null, flags: { remotes?: boolean }):
 		feature: 'cloud_second_mates',
 		off: switchedOff(view, 'cloud_second_mates')
 	});
+	const knowledge =
+		view?.state === 'joined' ? view.features.find((f) => f.key === 'knowledge') : undefined;
+	if (knowledge && (knowledge.on || view?.fleet?.kind === 'company'))
+		tabs.push({
+			href: '/fleet/knowledge',
+			label: 'Knowledge',
+			feature: 'knowledge',
+			off: switchedOff(view, 'knowledge'),
+			team: true
+		});
 	return tabs;
 }

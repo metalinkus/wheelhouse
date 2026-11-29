@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Anchor, Cloud, Lock, RadioTower, UsersRound } from '@lucide/svelte';
+	import { Anchor, BookMarked, Cloud, Lock, RadioTower, UsersRound } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { fleetAction, readFleet } from '$lib/client/fleet';
 	import { currentFleet } from '$lib/client/live.svelte';
 	import type { CloudView } from '$lib/cloud';
 	import { poll } from '$lib/console';
-	import { switchedOff, type FleetFeatureView, type FleetView } from '$lib/fleet';
+	import { fleetTabs, switchedOff, type FleetFeatureView, type FleetView } from '$lib/fleet';
 	import { Button } from '$lib/components/ui/button';
 	import AlreadyRemote from '$lib/components/wh/remotes/AlreadyRemote.svelte';
 	import FleetFacts from '$lib/components/wh/settings/FleetFacts.svelte';
@@ -38,6 +38,7 @@
 	const remotesOff = $derived(switchedOff(view, 'remotes'));
 	const remoteOn = $derived(!!remote && remote.enabled && remote.started && !!remote.device);
 	const matesOff = $derived(switchedOff(view, 'cloud_second_mates'));
+	const knowledge = $derived(fleetTabs(view, {}).find((t) => t.href === '/fleet/knowledge'));
 	const snapshot = $derived(currentFleet());
 	const cloudMates = $derived((snapshot?.secondMates ?? []).filter((m) => m.link));
 	const cloudWork = $derived(cloudMates.reduce((n, m) => n + m.inFlight.length, 0));
@@ -280,6 +281,36 @@
 			</a>
 		{/if}
 	</div>
+
+	{#if knowledge}
+		<h2 class="section-label mt-8">
+			{view.fleet?.teams.length === 1 ? view.fleet.teams[0].name : 'Your team'}
+		</h2>
+		<div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+			{#if knowledge.off}
+				{@render locked(
+					'/fleet/knowledge',
+					BookMarked,
+					'Knowledge',
+					knowledge.off,
+					'fleet-card-knowledge'
+				)}
+			{:else}
+				<a
+					class="block rounded-lg border bg-card px-4 py-4 hover:bg-muted/40"
+					href="/fleet/knowledge"
+					data-testid="fleet-card-knowledge"
+				>
+					<span class="flex items-center gap-2.5 font-medium">
+						<BookMarked class="size-4 text-muted-foreground" aria-hidden="true" />Knowledge
+					</span>
+					<span class="mt-2 block text-sm"
+						>The team’s dev portal: its services and APIs, and how each touches you.</span
+					>
+				</a>
+			{/if}
+		</div>
+	{/if}
 
 	{#if view.state === 'joined'}
 		<section class="mt-8 max-w-2xl rounded-lg border bg-card px-4 py-4">
